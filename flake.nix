@@ -7,18 +7,10 @@
       url = "github:nixos-lima/nixos-lima/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    home-manager = {
-      url = "github:nix-community/home-manager/release-26.11";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
-  outputs = { self, nixpkgs, nixos-lima, home-manager, ... }@inputs:
-    let
-      # Change this to "x86_64-linux" if necessary
-      system = "aarch64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
-    in {
+  outputs = { self, nixpkgs, nixos-lima, ... }@inputs:
+    {
         nixosConfigurations.nixsample-aarch64 = nixpkgs.lib.nixosSystem {
           system = "aarch64-linux";
           modules = [
@@ -32,28 +24,6 @@
             nixos-lima.nixosModules.lima
             ./nixos-lima-config.nix
           ];
-        };
-
-        # You'll need to change the configuration name to match the username
-        # that Lima automatically creates (same as your host username)
-        homeConfigurations."lima" = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-
-          # Specify your home configuration modules here, for example,
-          # the path to your home.nix.
-          modules = [
-            {
-               home.username = "lima";
-               home.homeDirectory = "/home/lima.guest";
-               home.stateVersion = "26.05";
-               programs.git.settings.user.email = "lima@nowaythisdomainexistsreally.com";
-               programs.git.settings.user.name  = "Lima User";
-            }
-            ./home.nix
-          ];
-
-          # Optionally use extraSpecialArgs
-          # to pass through arguments to home.nix
         };
     };
 }
